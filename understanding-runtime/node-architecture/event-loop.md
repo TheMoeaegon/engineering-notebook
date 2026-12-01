@@ -1,0 +1,3 @@
+# Node.js Event Loop Explained: Phases, Microtasks, nextTick, and setImmediate
+
+The event loop is two layers working together. libuv gives you the native loop engine, and Node adds its own JavaScript scheduling rules on top. The work itself is split across separate queues. Timers, I/O callbacks, check steps, close handlers, promise reactions, and `process.nextTick()` callbacks each wait in their own queue, and Node drains those queues at fixed checkpoints.
