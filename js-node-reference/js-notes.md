@@ -431,3 +431,432 @@ If you want to use a method as a callback function, you'll need to [`bind`](http
 const boundGetFullName = user.getFullName.bind(user);
 console.log(getGreeting("Hello", boundGetFullName));
 ```
+
+## **Classes**
+
+[Classes](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Classes) in JavaScript are a _template_ for creating objects. As we learned, unlike many other languages, it's easy to create JavaScript objects _without_ classes, but that doesn't mean classes aren't useful.
+```js
+class User {
+  constructor(name, age) {
+    this.name = name;
+    this.age = age;
+  }
+}
+
+const user = new User("Lane", 100);
+```
+
+- The [`class`](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Statements/class) declaration creates a new class
+- The [`constructor`](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Classes/constructor) method is a special method that's called when a new instance of the class (object) is created
+- The [`new`](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Operators/new) keyword calls the constructor method and creates a new instance of the class
+### Private Properties
+
+By default, all properties of a class are public, meaning they can be accessed and modified from outside the class. Here's an example:
+
+```javascript
+class Movie {
+  constructor(title, rating) {
+    this.title = title;
+    this.rating = rating;
+  }
+}
+
+const matrixMovie = new Movie("The Matrix", 9.5);
+console.log(matrixMovie.title);
+// The Matrix
+matrixMovie.title = "The Matrix Reloaded";
+console.log(matrixMovie.title);
+// The Matrix Reloaded
+```
+
+Maybe we don't want our `title` to be able to be changed _anywhere in our code_. We can make it [private](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Classes/Private_properties) by prefixing it with a hash `#` and declaring it at the top of the class:
+
+```javascript
+class Movie {
+  #title;
+  constructor(title, rating) {
+    this.#title = title;
+    this.rating = rating;
+  }
+}
+
+const matrixMovie = new Movie("The Matrix", 9.5);
+console.log(matrixMovie.#title);
+// Uncaught SyntaxError: Private field '#title' must be declared in an enclosing class
+```
+
+Private properties can still be used from within the class:
+
+```javascript
+class Movie {
+  #title;
+  constructor(title, rating) {
+    this.#title = title;
+    this.rating = rating;
+  }
+
+  getTitleAllCaps() {
+    const allCaps = this.#title.toUpperCase();
+    return allCaps;
+  }
+}
+
+const matrixMovie = new Movie("The Matrix", 9.5);
+console.log(matrixMovie.getTitleAllCaps());
+// THE MATRIX
+```
+
+Encapsulation in JavaScript is typically enforced at two levels:
+- **The class level**: Public/private methods using `#` for private fields
+- **The module level**: Exporting only what you want to be public (we'll talk about modules later)
+### Static Methods
+
+A [`static`](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Classes/static) method or property is bound to the class itself, not the instance of the class (an object). In this example, we create two instances of the `User` class:
+
+```javascript
+class User {
+  constructor(name, age) {
+    this.name = name;
+    this.age = age;
+  }
+}
+
+const lane = new User("Lane", 30);
+const allan = new User("Allan", 30);
+console.log(lane.name); // Lane
+console.log(allan.name); // Allan
+```
+
+In JavaScript, a class is just an object template, so when we create a static method or property the object instances can't access it. So, `static` members are often used for utility functions for the class itself.
+
+```javascript
+class User {
+  static numUsers = 0;
+
+  constructor(name, age) {
+    this.name = name;
+    this.age = age;
+    User.numUsers++;
+  }
+
+  static getNumUsers() {
+    return User.numUsers;
+  }
+}
+
+const lane = new User("Lane", 30);
+console.log(User.getNumUsers()); // 1
+const allan = new User("Allan", 30);
+console.log(User.getNumUsers()); // 2
+
+// This doesn't work because its not a method on the object
+console.log(lane.getNumUsers());
+// TypeError: lane.getNumUsers is not a function
+//    at main.js:20:18
+```
+### Getters and Setters
+
+In JavaScript classes, getters and setters let us define special methods for getting and setting the values of properties. They look like regular methods but are accessed like properties. Here's an example using the `get` keyword:
+
+```javascript
+class User {
+  constructor(name, age) {
+    this._name = name;
+    this.age = age;
+  }
+
+  get name() {
+    return this._name.toUpperCase();
+  }
+}
+
+const lane = new User("Lane", 30);
+console.log(lane.name); // LANE
+```
+
+Notice that we've renamed `this.name` to `this._name` in our constructor to avoid a name collision with the getter itself.
+
+A setter lets us control what happens when a property is _changed_. For example, we could validate a user's `age` to make sure it's not negative:
+
+```javascript
+class User {
+  constructor(name, age) {
+    this.name = name;
+    this._age = age;
+  }
+
+  get age() {
+    return this._age;
+  }
+
+  set age(value) {
+    if (value < 0) {
+      throw new Error("Age can't be negative.");
+    }
+    this._age = value;
+  }
+}
+
+const lane = new User("Lane", 29);
+console.log(lane.age); // 29
+lane.age = -5; // Error: Age can't be negative.
+```
+
+> [!TIP]
+> Lane Wagner - "I hate this. When I get or set a value in property field, I expect that I'm dealing with a raw value, not calling a custom function! There are certain patterns that make heavy use of this feature (e.g. reactive state in certain front-end frameworks), but my advice is to **only use it when you truly need it"**.
+### Inheritance
+
+A class can inherit methods and properties from a parent class using the [`extends`](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Classes/extends) keyword:
+
+```javascript
+class Titan {
+  constructor(name) {
+    this.name = name;
+  }
+}
+
+class BeastTitan extends Titan {
+  speak(msg) {
+    console.log(`${this.name} says, "${msg}"`);
+  }
+}
+
+const beast = new BeastTitan("Beast Titan");
+beast.speak("*ROAR*");
+// Beast Titan says, "*ROAR*"
+```
+
+And if we want to override a method from the parent class, we can do that too:
+
+```javascript
+class Titan {
+  constructor(name) {
+    this.name = name;
+  }
+
+  speak() {
+    // this gets overridden in the BeastTitan class
+    console.log("*titan noises*");
+  }
+}
+
+class BeastTitan extends Titan {
+  speak() {
+    console.log(`${this.name} says, "I'm the Beast Titan"`);
+  }
+}
+
+const pureTitan = new Titan("Smiling Titan");
+pureTitan.speak();
+// *titan noises*
+
+const beast = new BeastTitan("Beast Titan");
+beast.speak();
+// Beast Titan says, "I'm the Beast Titan"
+```
+### Super
+
+The [`super`](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Operators/super) keyword allows us to call methods on an object's parent. It's often used to call a parent's constructor method when the child object has its own.
+
+```javascript
+class Titan {
+  constructor(name) {
+    this.name = name;
+  }
+
+  toString() {
+    return `Titan - Name: ${this.name}`;
+  }
+}
+
+class BeastTitan extends Titan {
+  constructor(name, power) {
+    // call the parent's constructor
+    super(name);
+    this.power = power;
+  }
+
+  toString() {
+    // call the parent's `toString` method
+    return `${super.toString()}, Power: ${this.power}`;
+  }
+}
+
+const beast = new BeastTitan("Beast Titan", 9000);
+console.log(beast.toString());
+// Titan - Name: Beast Titan, Power: 9000
+```
+
+
+## Errors
+### When to try/catch
+Errors are not something to be scared of. Every program that runs in production handles errors on a constant basis. Our job as developers is to handle the errors gracefully and in a way that aligns with our expectations. Now, I will admit, one of the big criticisms I have of JavaScript is how hard it is to know whether I should expect a function to potentially throw an error or not.
+
+In Go and some other languages, the function signature tells us if we should expect an error:
+
+```js
+func getMovieRecord(movieId int) (Movie, error) {
+  // ...
+}
+```
+
+This lets us know if we should be prepared to handle an error when we call a function. In JavaScript... we're kinda left guessing. The only way to know for sure is to read the body of the function. This might tempt you to just wrap everything in tons of try/catch blocks, but I'd advise against that.
+
+Here are some rules of thumb for knowing when to use try/catch:
+- **Do you control the input?**
+    - If the variable in question is coming from a user, an API, or some other external source, you should probably wrap its initial handling in a `try/catch` block.
+        
+- **Is the error recoverable?**
+    - If the error is something you can recover from, like a network request failing, you should probably wrap it in a `try/catch` block. If not, let the program crash.
+        
+- **Are you trying to compensate for bad code?**
+    - If you wrote some bad code that results in more errors than there need to be, don't wrap it in a `try/catch` block. Fix the code.
+- **Is it really an abort-worthy error?**
+	- In a lot of (especially front-end) JavaScript code, there are so many unknowns that it doesn't make sense to lose control of a program just because a variable is `undefined`. That's why the [optional chaining operator (`?.`)](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Operators/Optional_chaining) and [nullish coalescing operator (`??`)](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Operators/Nullish_coalescing) were introduced... use them as needed.
+
+## Sets
+JavaScript added support for [sets](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Set) back in 2015. A set is just a collection of unique values.
+
+Sets are fantastic for de-duplication and checking if a value exists in a collection.
+
+```javascript
+const set = new Set([1, 2, 3, 4, 5, 5, 5, 5]);
+console.log(set);
+// Set { 1, 2, 3, 4, 5 }
+```
+
+Notice that all duplicate instances of `5` were collapsed into one in the set. You can also [`add`](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Set/add) and [`delete`](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Set/delete) values dynamically
+
+```javascript
+const set = new Set();
+set.add("bertholdt");
+set.add("reiner");
+set.add("annie");
+set.add("bertholdt");
+console.log(set);
+// Set { 'bertholdt', 'reiner', 'annie' }
+
+set.delete("annie");
+console.log(set);
+// Set { 'bertholdt', 'reiner' }
+```
+
+###### Example
+
+```js
+// It takes an array of strings emails and returns a new array containing only unique messages.
+function deduplicateEmails(emails) {
+  return [...new Set(emails)]
+}
+
+```
+
+> [!NOTE]
+> We can use spread operator on set.
+## **Prototypes**
+
+### **Prototypal Inheritance**
+Javascript inheritance is object-first, not class first.
+
+## Promises
+### Synchronous vs. Asynchronous
+Most code is synchronous code, which means it runs in sequence. Each line of code executes in order, one after the next.
+Asynchronous or async code runs concurrently. While the main thread continues running subsequent code, async tasks are handled outside the main execution flow and run as system resources allow. A good example is with the built-in setTimeout() function.
+setTimeout accepts a function and a number of milliseconds as inputs. It sets aside the function to be run after the number of milliseconds has passed, at which point it gets queued for execution when the main thread is available:
+### Why Async
+We try to mostly write synchronous code whenever possible because it's easier to keep track of, and therefore leads to fewer bugs. But sometimes we need our code to be asynchronous. For example, whenever you update your user settings on a website, your browser needs to communicate those new settings to the server. The time it takes your HTTP request to physically travel across all the wiring of the internet can be anywhere from 10-1000 milliseconds (give or take).
+
+It would be excruciating if your webpage froze while waiting for every network request to finish. By making network requests asynchronously, the webpage can continue to execute other code while waiting for the HTTP response to come back.
+### Promise
+A Promise in JavaScript is very similar to a promise to your friend. It's just a commitment for the future. For example, I promise to explain promises to you. This promise to you has 2 potential outcomes:
+- It's fulfilled, meaning I eventually explained
+- It's rejected, meaning I failed to explain
+
+The [`Promise Object`](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise) represents the eventual **fulfillment or rejection** of a promise. In the meantime, while we're waiting for the promise to be fulfilled, our code continues executing. Promises are the most popular modern way to write asynchronous code in JavaScript.
+#### Creating a Promise
+
+Here's a promise that, based on random number generation, will resolve and return the string "resolved!" or reject and return the string "rejected!" after 1 second:
+
+```js
+const promise = new Promise((resolve, reject) => {
+  setTimeout(() => {
+    if (getRandomBool()) {
+      resolve("resolved!");
+    } else {
+      reject("rejected!");
+    }
+  }, 1000);
+});
+
+function getRandomBool() {
+  return Math.random() < 0.5;
+}
+```
+
+In the new Promise((resolve, reject) => { ... }) constructor, resolve and reject are functions provided by JavaScript that you call to either successfully complete the promise (resolve) or signal that it failed (reject)
+
+#### Await
+
+The [`await`](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Operators/await) keyword is used to _wait_ for a Promise to resolve. Once it has been resolved, the `await` expression returns the value of the resolved `promise`. It's basically a more modern syntax for `.then` callbacks.
+##### .then Callback
+
+```js
+promise.then((message) => {
+  console.log(`Resolved with ${message}`);
+});
+```
+##### await Syntax
+
+```js
+const message = await promise;
+console.log(`Resolved with ${message}`);
+```
+
+##### Handling Rejections
+
+When using `await`, if the promise is rejected, it will _throw an error_. That means we can use standard `try`/`catch` blocks to handle rejections.
+
+```js
+try {
+  const message = await promise;
+  console.log(`Resolved with ${message}`);
+} catch (error) {
+  console.log(`Rejected with ${error}`);
+}
+```
+
+#### Async Keyword
+
+While the `await` keyword can be used in place of `.then()` to _resolve_ a promise, the [async keyword](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Statements/async_function) can be used in place of [new Promise()](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise/Promise) to _create_ a new promise.
+
+When a function is prefixed with the `async` keyword, it will _automatically_ return a Promise that resolves to the return value. You can think of `async` as "wrapping" your function within a promise.
+
+These are equivalent:
+
+##### New Promise()
+
+```ts
+function getPromiseForUserData() {
+  return new Promise((resolve) => {
+    fetchDataFromServer().then(function (user) {
+      resolve(user);
+    });
+  });
+}
+
+const promise = getPromiseForUserData();
+```
+
+##### Async
+
+```ts
+async function getPromiseForUserData() {
+  const user = await fetchDataFromServer();
+  return user;
+}
+
+const promise = getPromiseForUserData();
+```
+
+## The Event Loop
+
