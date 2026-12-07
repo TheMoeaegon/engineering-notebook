@@ -20,14 +20,14 @@ Related: [[CSharp - LINQ]] | [[CSharp - LINQ Core Operations (Select, Where, Ord
 
 ## 0. Quick Map
 
-| Group | Operators | Execution |
-|---|---|---|
-| **Pick one element** | `ElementAt`, `First`, `Last`, `Single` (+ `OrDefault` versions) | **Immediate** (returns an element) |
-| **Remove duplicates** | `Distinct`, `DistinctBy` | Deferred, streaming |
-| **Group** | `GroupBy` | Deferred, buffering |
-| **Flatten** | `SelectMany` | Deferred, streaming |
-| **Combine two sequences** | `Join` | Deferred, buffers the inner sequence |
-| **Aggregate** | `Sum`, `Min`, `Max`, `Average` | **Immediate** (returns one value) |
+| Group                     | Operators                                                       | Execution                            |
+| ------------------------- | --------------------------------------------------------------- | ------------------------------------ |
+| **Pick one element**      | `ElementAt`, `First`, `Last`, `Single` (+ `OrDefault` versions) | **Immediate** (returns an element)   |
+| **Remove duplicates**     | `Distinct`, `DistinctBy`                                        | Deferred, streaming                  |
+| **Group**                 | `GroupBy`                                                       | Deferred, buffering                  |
+| **Flatten**               | `SelectMany`                                                    | Deferred, streaming                  |
+| **Combine two sequences** | `Join`                                                          | Deferred, buffers the inner sequence |
+| **Aggregate**             | `Sum`, `Min`, `Max`, `Average`                                  | **Immediate** (returns one value)    |
 
 ---
 
