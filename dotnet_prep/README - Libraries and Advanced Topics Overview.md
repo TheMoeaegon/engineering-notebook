@@ -42,14 +42,14 @@ flowchart TD
     E -. "compiles to IL, runs on" .-> D
 ```
 
-| Layer | What it is | Examples |
-|---|---|---|
-| **Language (C#)** | Syntax and rules the **compiler** understands | `class`, `record`, `foreach`, lambdas `=>`, `async` / `await`, `yield`, LINQ query syntax (`from ... select`), `var` |
-| **Compiler** | Turns C# into **IL** (intermediate language) | Rewrites `async` methods into state machines, `yield` into iterator classes |
-| **Runtime (CLR)** | Runs the IL | JIT compilation, **garbage collection**, type safety, **thread pool**, exceptions |
-| **Base Class Library (BCL)** | Ready-made types in `System.*` namespaces that ship with .NET | `List<T>`, `Dictionary`, `File`, `HttpClient`, `Task`, `JsonSerializer`, `Enumerable` |
-| **Frameworks** | Larger libraries for application types | ASP.NET Core (web), Entity Framework Core (database), WPF/MAUI (UI) |
-| **Packages / tools** | Extra libraries and tooling | NuGet packages, `dotnet` CLI |
+| Layer                        | What it is                                                    | Examples                                                                                                             |
+| ---------------------------- | ------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------- |
+| **Language (C#)**            | Syntax and rules the **compiler** understands                 | `class`, `record`, `foreach`, lambdas `=>`, `async` / `await`, `yield`, LINQ query syntax (`from ... select`), `var` |
+| **Compiler**                 | Turns C# into **IL** (intermediate language)                  | Rewrites `async` methods into state machines, `yield` into iterator classes                                          |
+| **Runtime (CLR)**            | Runs the IL                                                   | JIT compilation, **garbage collection**, type safety, **thread pool**, exceptions                                    |
+| **Base Class Library (BCL)** | Ready-made types in `System.*` namespaces that ship with .NET | `List<T>`, `Dictionary`, `File`, `HttpClient`, `Task`, `JsonSerializer`, `Enumerable`                                |
+| **Frameworks**               | Larger libraries for application types                        | ASP.NET Core (web), Entity Framework Core (database), WPF/MAUI (UI)                                                  |
+| **Packages / tools**         | Extra libraries and tooling                                   | NuGet packages, `dotnet` CLI                                                                                         |
 
 ### 2.2 "Is it language, runtime, or library?" examples
 
@@ -83,16 +83,16 @@ flowchart TD
 
 C# and .NET provide a rich set of libraries that are essential for a variety of programming tasks. These libraries extend the capabilities of the language and provide ready-made solutions for common problems.
 
-| Namespace | What it provides | Key types | Notes in this vault |
-|---|---|---|---|
-| `System.Collections` | Classes and interfaces for working with collections, such as lists, dictionaries, and queues | `ArrayList`, `Hashtable` | [[CSharp - Collections Overview]] |
-| `System.IO` | Types that allow reading and writing to files and streams | `File`, `Directory`, `Path`, `Stream`, `StreamReader` | Planned |
-| `System.Net` | A simple programming interface for many of the protocols used on the Internet | `IPAddress`, `Dns`, sockets | Planned |
-| `System.Text.Json` | Serialize and deserialize JSON data | `JsonSerializer`, `JsonDocument` | Planned |
-| `System.Net.Http` | Making HTTP requests and receiving HTTP responses | `HttpClient`, `HttpResponseMessage` | Used in [[CSharp - Asynchronous Programming]] |
-| `System.Linq` | Classes and methods for querying and manipulating data in collections | `Enumerable`, `Queryable` | [[CSharp - LINQ]] |
-| `System.Threading.Tasks` | Classes and methods for managing asynchronous operations | `Task`, `Task<T>`, `Parallel` | [[CSharp - Asynchronous Programming]] |
-| `System.Reflection` | Inspecting and manipulating assemblies, modules, and types at runtime | `Assembly`, `Type`, `MethodInfo` | Planned |
+| Namespace                | What it provides                                                                             | Key types                                             | Notes in this vault                           |
+| ------------------------ | -------------------------------------------------------------------------------------------- | ----------------------------------------------------- | --------------------------------------------- |
+| `System.Collections`     | Classes and interfaces for working with collections, such as lists, dictionaries, and queues | `ArrayList`, `Hashtable`                              | [[CSharp - Collections Overview]]             |
+| `System.IO`              | Types that allow reading and writing to files and streams                                    | `File`, `Directory`, `Path`, `Stream`, `StreamReader` | Planned                                       |
+| `System.Net`             | A simple programming interface for many of the protocols used on the Internet                | `IPAddress`, `Dns`, sockets                           | Planned                                       |
+| `System.Text.Json`       | Serialize and deserialize JSON data                                                          | `JsonSerializer`, `JsonDocument`                      | Planned                                       |
+| `System.Net.Http`        | Making HTTP requests and receiving HTTP responses                                            | `HttpClient`, `HttpResponseMessage`                   | Used in [[CSharp - Asynchronous Programming]] |
+| `System.Linq`            | Classes and methods for querying and manipulating data in collections                        | `Enumerable`, `Queryable`                             | [[CSharp - LINQ]]                             |
+| `System.Threading.Tasks` | Classes and methods for managing asynchronous operations                                     | `Task`, `Task<T>`, `Parallel`                         | [[CSharp - Asynchronous Programming]]         |
+| `System.Reflection`      | Inspecting and manipulating assemblies, modules, and types at runtime                        | `Assembly`, `Type`, `MethodInfo`                      | Planned                                       |
 
 > [!warning] Correction: `System.Collections` vs `System.Collections.Generic`
 > The everyday **generic** collections (`List<T>`, `Dictionary<TKey, TValue>`, `HashSet<T>`, `Queue<T>`, `Stack<T>`) live in **`System.Collections.Generic`**. The plain `System.Collections` namespace holds the **older non-generic** types (`ArrayList`, `Hashtable`). `ImmutableArray<T>` is in `System.Collections.Immutable`.
